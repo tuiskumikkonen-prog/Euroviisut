@@ -1,500 +1,706 @@
+
 <!DOCTYPE html>
 <html lang="fi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Eurovision TV Scoreboard 2020–2026</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eurovision Simulator</title>
+
 <style>
-  :root {
-    --bg1: #090b1a; --bg2: #181c3a; --card: rgba(18,22,48,0.94);
-    --row: #161b38; --border: #2c356b; --pri: #ff007f; --sec: #00e5ff;
-    --d-bg: linear-gradient(135deg, #ffd700, #ff8c00); --d-txt: #000;
-    --txt: #fff; --mut: #9aa3d4;
-  }
-  body.t2026 { --bg1:#16050c; --bg2:#38091b; --card:rgba(34,8,19,0.95); --row:#290a17; --border:#691b3b; --pri:#e6004c; --sec:#ffd166; --d-bg:linear-gradient(135deg,#ffd166,#d49b27); --d-txt:#1a050d; }
-  body.t2025 { --bg1:#140508; --bg2:#3b0812; --card:rgba(28,8,14,0.95); --row:#240a11; --border:#6e1426; --pri:#ff1e42; --sec:#38bdf8; --d-bg:linear-gradient(135deg,#ff1e42,#ff6b81); --d-txt:#fff; }
-  body.t2024 { --bg1:#071318; --bg2:#1a0b2e; --card:rgba(14,18,38,0.95); --row:#131b3a; --border:#2a3c75; --pri:#00f59b; --sec:#ff2a85; --d-bg:linear-gradient(135deg,#00f59b,#00c4ff); --d-txt:#051318; }
-  body.t2023 { --bg1:#06102b; --bg2:#1e0b42; --card:rgba(11,20,56,0.95); --row:#11225c; --border:#28459e; --pri:#ff006e; --sec:#ffbe0b; --d-bg:linear-gradient(135deg,#ffbe0b,#fb5607); --d-txt:#06102b; }
-  body.t2022 { --bg1:#04091e; --bg2:#0d1d4d; --card:rgba(8,17,46,0.95); --row:#0e2057; --border:#24439c; --pri:#f59e0b; --sec:#38bdf8; --d-bg:linear-gradient(135deg,#fbbf24,#d97706); --d-txt:#04091e; }
-  body.t2021, body.t2020 { --bg1:#050a1f; --bg2:#0e1e4a; --card:rgba(10,20,50,0.95); --row:#12255c; --border:#25469e; --pri:#00d2ff; --sec:#ff3366; --d-bg:linear-gradient(135deg,#00d2ff,#0072ff); --d-txt:#fff; }
+* { box-sizing: border-box; }
 
-  * { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  body { background:radial-gradient(circle at 50% 0%, var(--bg2), var(--bg1) 75%); color:var(--txt); min-height:100vh; padding:10px; max-width:860px; margin:0 auto; overflow-x:hidden; }
-  .header { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:12px; position:relative; overflow:hidden; }
-  .header::before { content:""; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--pri),var(--sec),var(--pri)); }
-  .top-row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
-  .title { font-size:1.25rem; font-weight:900; letter-spacing:1px; text-transform:uppercase; }
-  .slogan { font-size:0.72rem; color:var(--sec); font-weight:800; letter-spacing:1.2px; margin-top:2px; }
-  .badges { display:flex; gap:6px; align-items:center; }
-  .live { background:#dc2626; color:#fff; font-size:0.68rem; font-weight:900; padding:4px 8px; border-radius:4px; }
-  .snd { background:var(--row); border:1px solid var(--sec); color:var(--sec); font-size:0.72rem; font-weight:800; padding:4px 9px; border-radius:6px; cursor:pointer; }
-  .snd.off { border-color:var(--mut); color:var(--mut); opacity:0.65; }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #090d27;
+    color: white;
+}
 
-  .setup { display:grid; grid-template-columns:1fr; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
-  @media(min-width:600px){ .setup{ grid-template-columns:1fr 1fr 1fr; } }
-  label { display:block; font-size:0.7rem; color:var(--mut); margin-bottom:4px; font-weight:700; text-transform:uppercase; }
-  select { width:100%; padding:9px; border-radius:8px; border:1px solid var(--border); background:rgba(0,0,0,0.45); color:#fff; font-size:0.88rem; font-weight:600; }
+header {
+    text-align: center;
+    padding: 35px 15px;
+    background: linear-gradient(120deg,#17194c,#34215f,#111936);
+    border-bottom: 2px solid #e8bb54;
+}
 
-  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
-  button.act { flex:1; min-width:110px; padding:12px; border-radius:10px; border:none; font-weight:800; font-size:0.85rem; cursor:pointer; text-transform:uppercase; }
-  .b-main { background:linear-gradient(90deg,var(--pri),var(--sec)); color:#050814; }
-  .b-sub { background:var(--row); color:#fff; border:1px solid var(--border); }
-  .b-gold { background:var(--d-bg); color:var(--d-txt); }
+header h1 {
+    font-size: 38px;
+    letter-spacing: 5px;
+    margin: 5px;
+}
 
-  .banner { background:var(--card); border:1px solid var(--pri); border-radius:12px; padding:12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:66px; }
-  .ph-lbl { font-size:0.7rem; color:var(--sec); font-weight:800; text-transform:uppercase; letter-spacing:1px; }
-  .st-txt { font-size:0.92rem; font-weight:700; margin-top:2px; }
-  .douze { background:var(--d-bg); color:var(--d-txt); padding:8px 12px; border-radius:8px; font-weight:900; text-align:center; min-width:120px; box-shadow:0 0 18px rgba(255,215,0,0.35); }
-  .douze small { display:block; font-size:0.62rem; opacity:0.85; }
+header h1 span { color: #f5c85d; }
 
-  .meter { background:rgba(0,0,0,0.45); border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin-bottom:10px; display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; }
-  .board { display:grid; grid-template-columns:1fr; gap:6px; }
-  @media(min-width:640px){ .board{ grid-template-columns:1fr 1fr; gap:7px; } }
+header p { color: #c4c6df; }
 
-  .row { display:flex; align-items:center; background:var(--row); border:1px solid var(--border); border-radius:8px; height:46px; overflow:hidden; transition:0.3s; }
-  .row.pts { border-color:var(--sec); background:rgba(255,255,255,0.08); }
-  .row.p12 { background:var(--d-bg); color:var(--d-txt); border-color:#fff; transform:scale(1.02); }
-  .row.p12 .song, .row.p12 .rk { color:var(--d-txt); opacity:0.85; }
-  .row.tdone { border-left:4px solid var(--pri); }
-  .row.win { background:var(--d-bg); color:var(--d-txt); border:2px solid #fff; box-shadow:0 0 24px rgba(255,215,0,0.5); }
-  .row.win .song, .row.win .rk { color:var(--d-txt); }
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 15px;
+    background: #111633;
+}
 
-  .rk { width:32px; text-align:center; font-weight:900; font-size:0.88rem; color:var(--mut); flex-shrink:0; }
-  .flg { font-size:1.35rem; margin-right:8px; flex-shrink:0; }
-  .inf { flex:1; min-width:0; padding-right:6px; }
-  .cnt { font-weight:800; font-size:0.88rem; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .song { font-size:0.72rem; color:var(--mut); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .add { background:var(--pri); color:#fff; font-weight:900; font-size:0.82rem; padding:3px 7px; border-radius:5px; margin-right:6px; flex-shrink:0; }
-  .row.p12 .add { background:#000; color:#ffd700; }
-  .tot { width:50px; height:100%; background:rgba(0,0,0,0.38); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1rem; flex-shrink:0; }
+button {
+    padding: 11px 17px;
+    border: 1px solid #414a79;
+    border-radius: 8px;
+    background: #252c56;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+}
 
-  .split { background:var(--card); border:2px solid var(--sec); border-radius:14px; padding:14px; margin-bottom:12px; text-align:center; }
-  .s-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
-  .s-card { background:var(--row); border:1px solid var(--border); border-radius:10px; padding:12px 8px; }
-  .s-pts { font-size:1.6rem; font-weight:900; color:var(--sec); margin:4px 0; }
-  #conf { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:99; }
-  .hide { display:none !important; }
+button:hover {
+    background: #454d86;
+}
+
+button.active {
+    background: #f2c45b;
+    color: #11142c;
+    font-weight: bold;
+}
+
+.primary {
+    background: #e7b94e;
+    color: #11142c;
+    font-weight: bold;
+}
+
+.danger { background: #8d304f; }
+
+main {
+    max-width: 1050px;
+    margin: auto;
+    padding: 20px;
+}
+
+.section {
+    display: none;
+    background: #141a38;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #343d69;
+    margin-bottom: 20px;
+}
+
+.section.active { display: block; }
+
+h2 { color: #f2c45b; }
+
+input, select {
+    background: #090e28;
+    border: 1px solid #414a79;
+    color: white;
+    padding: 11px;
+    border-radius: 7px;
+    width: 100%;
+    margin: 5px 0 12px;
+}
+
+label {
+    display: block;
+    color: #c4c6df;
+    font-size: 13px;
+}
+
+.form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #343d69;
+}
+
+th { color: #f2c45b; }
+
+.table-container { overflow-x: auto; }
+
+.winner {
+    text-align: center;
+    padding: 25px;
+    background: linear-gradient(120deg,#28204f,#49316d);
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.winner h1 {
+    font-size: 32px;
+    color: #f5ca62;
+}
+
+.small { color: #aeb5d4; font-size: 12px; }
+
+.entry {
+    padding: 12px;
+    border-bottom: 1px solid #343d69;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+@media(max-width:600px) {
+    header h1 { font-size: 27px; }
+    main { padding: 12px; }
+    .section { padding: 15px; }
+}
 </style>
 </head>
-<body class="t2026">
-<canvas id="conf"></canvas>
 
-<div class="header">
-  <div class="top-row">
-    <div>
-      <div class="title" id="tTitle">VIENNA 2026</div>
-      <div class="slogan" id="tSlogan">70TH EUROVISION SONG CONTEST • GRAND FINAL</div>
+<body>
+
+<header>
+    <div style="color:#f2c45b;letter-spacing:5px">
+        THE EUROVISION EXPERIENCE
     </div>
-    <div class="badges">
-      <button class="snd" id="bSnd" onclick="toggleSnd()">🔊 ÄÄNET PÄÄLLÄ</button>
-      <span class="live">LIVE</span>
-    </div>
-  </div>
-  <div class="setup" id="pSetup">
-    <div>
-      <label for="sYear">1. Kilpailuvuosi & TV-teema</label>
-      <select id="sYear" onchange="setYear()">
-        <option value="2026">2026 – Wien (Itävalta)</option>
-        <option value="2025">2025 – Basel (Sveitsi)</option>
-        <option value="2024">2024 – Malmö (Ruotsi)</option>
-        <option value="2023">2023 – Liverpool (Iso-Britannia)</option>
-        <option value="2022">2022 – Torino (Italia)</option>
-        <option value="2021">2021 – Rotterdam (Alankomaat)</option>
-        <option value="2020">2020 – Rotterdam (Erikoispainos)</option>
-      </select>
-    </div>
-    <div>
-      <label for="sCountry">2. Muokkaa maata (Karsinnat)</label>
-      <select id="sCountry" onchange="fillNf()"></select>
-    </div>
-    <div>
-      <label for="sNf">3. Kansallisen finaalin edustaja</label>
-      <select id="sNf" onchange="pickNf()"></select>
-    </div>
-  </div>
+    <h1>EURO<span>VISION</span></h1>
+    <p>SIMULATOR</p>
+</header>
+
+<nav>
+    <button class="active" onclick="showPage('participants',this)">
+        Osallistujat
+    </button>
+    <button onclick="showPage('voting',this)">
+        Pisteytys
+    </button>
+    <button onclick="showPage('results',this)">
+        Tulokset
+    </button>
+    <button onclick="showPage('settings',this)">
+        Asetukset
+    </button>
+    <button onclick="toggleLanguage()">FI / EN</button>
+</nav>
+
+<main>
+
+<!-- OSALLISTUJAT -->
+
+<section id="participants" class="section active">
+
+<h2>Osallistujat</h2>
+
+<p class="small">
+Lisää kilpailuun maat, artistit ja kappaleet.
+</p>
+
+<div class="form">
+
+<div>
+<label>Maa</label>
+<input id="country" placeholder="Suomi">
 </div>
 
-<div class="btns">
-  <button class="act b-main" id="bAct" onclick="nextStep()">Aloita pisteidenlasku</button>
-  <button class="act b-sub hide" id="bFast" onclick="skipPhase()">Pikakelaus</button>
-  <button class="act b-sub" id="bReset" onclick="resetSim()">Nollaa</button>
+<div>
+<label>Artisti</label>
+<input id="artist" placeholder="Artistin nimi">
 </div>
 
-<div class="banner">
-  <div style="flex:1;">
-    <div class="ph-lbl" id="lPhase">ESIVALMISTELU • VALITSE EDUSTAJAT</div>
-    <div class="st-txt" id="lMsg">Vaihda halutessasi edustajat karsinnoista ja käynnistä lähetys!</div>
-  </div>
-  <div class="douze hide" id="bDouze">
-    <small>12 POINTS GO TO</small>
-    <span id="tDouze">FINLAND</span>
-  </div>
+<div>
+<label>Kappale</label>
+<input id="song" placeholder="Kappaleen nimi">
 </div>
 
-<div class="meter hide" id="mTele">
-  <span>YLEISÖÄÄNIEN KIERROS (KÄÄNTEINEN JÄRJESTYS)</span>
-  <span>JAKAMATTA: <strong id="vRem" style="color:var(--sec);">0</strong> P</span>
+<div>
+<label>Vedonlyöntikerroin</label>
+<input id="odds" type="number" min="1" step="0.1" placeholder="Esim. 3.5">
 </div>
 
-<div class="split hide" id="bSplit">
-  <div style="font-size:0.75rem; font-weight:900; color:var(--sec);">RATKAISEVAT YLEISÖÄÄNET • TOP 2</div>
-  <div class="s-grid" id="gSplit"></div>
 </div>
 
-<div class="board" id="board"></div>
+<div class="actions">
+<button class="primary" onclick="addParticipant()">
++ Lisää osallistuja
+</button>
+
+<button onclick="addExamples()">
+Esimerkkimaat
+</button>
+</div>
+
+<h3>Osallistujalista</h3>
+
+<div id="participantList"></div>
+
+</section>
+
+
+<!-- PISTEYTYS -->
+
+<section id="voting" class="section">
+
+<h2>Pisteytys</h2>
+
+<label>Pisteiden määräytyminen</label>
+
+<select id="votingMode">
+<option value="manual">1. Päätän itse pisteet</option>
+<option value="odds">2. Vedonlyöntikertoimien perusteella</option>
+<option value="random">3. Satunnaisesti</option>
+</select>
+
+<label>Äänestyskierros</label>
+
+<select id="votingRound">
+<option value="jury">Kansainvälinen raati</option>
+<option value="public">Yleisöäänestys</option>
+</select>
+
+<div class="actions">
+<button class="primary" onclick="generatePoints()">
+Luo pisteet
+</button>
+
+<button onclick="clearPoints()">
+Nollaa pisteet
+</button>
+</div>
+
+<div id="manualVoting"></div>
+
+</section>
+
+
+<!-- TULOKSET -->
+
+<section id="results" class="section">
+
+<h2>Lopputulokset</h2>
+
+<div id="winner"></div>
+
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th>Sija</th>
+<th>Maa</th>
+<th>Artisti</th>
+<th>Kappale</th>
+<th>Raati</th>
+<th>Yleisö</th>
+<th>Yhteensä</th>
+</tr>
+</thead>
+
+<tbody id="resultList"></tbody>
+</table>
+</div>
+
+<div class="actions">
+<button onclick="exportCSV()">Lataa tulokset CSV</button>
+</div>
+
+</section>
+
+
+<!-- ASETUKSET -->
+
+<section id="settings" class="section">
+
+<h2>Simulaattorin asetukset</h2>
+
+<label>Kilpailun nimi</label>
+<input id="contestName" value="Eurovision Song Contest">
+
+<label>Vuosi</label>
+<input id="contestYear" type="number" value="2026">
+
+<label>Pisteasteikko</label>
+<select id="pointScale">
+<option value="standard">1, 2, 3, 4, 5, 6, 7, 8, 10, 12</option>
+<option value="classic">1, 2, 4, 6, 8, 10, 12</option>
+</select>
+
+<button class="primary" onclick="saveSettings()">
+Tallenna asetukset
+</button>
+
+<button class="danger" onclick="resetAll()">
+Tyhjennä koko kilpailu
+</button>
+
+</section>
+
+</main>
 
 <script>
-const DB = {
-  "2026": { title:"VIENNA 2026", slogan:"70TH EUROVISION SONG CONTEST • GRAND FINAL", cls:"t2026", list: Array.of(
-    {c:"Itävalta",en:"Austria",f:"🇦🇹",nf:"Suora valinta",o: Array.of("COSMÓ – Tanzschein")},
-    {c:"Suomi",en:"Finland",f:"🇫🇮",nf:"UMK 2026",o: Array.of("Linda Lampenius & Pete Parkkonen – Liekinheitin","Antti Paalanen – Takatukka","KIKI – Rakkaudenkipee","Komiat – Lululai","Sinikka Monte – Ready to Leave")},
-Käytä koodia harkiten.
-{c:"Ruotsi",en:"Sweden",f:"🇸🇪",nf:"Melodifestivalen 2026",o: Array.of("FELICIA – My System","Greczula – Half of Me","Medina – Viva L'Amor","Brandsta City Släckers – Rakt in i elden")},
-{c:"Italia",en:"Italy",f:"🇮🇹",nf:"Sanremo 2026",o: Array.of("Sal Da Vinci – Per Sempre Sì","Sayf – Tu mi piaci tanto","Ditonellapiaga – Che fastidio!","Arisa – Magica favola")},
-{c:"Norja",en:"Norway",f:"🇳🇴",nf:"MGP 2026",o: Array.of("JONAS LOVV – YA YA YA","Alexander Rybak – Rise","Emma – Northern Lights")},
-{c:"Viro",en:"Estonia",f:"🇪🇪",nf:"Eesti Laul 2026",o: Array.of("Vanilla Ninja – Too Epic To Be True","NOËP – Days Like This","Ollie – Slave")},
-{c:"Ukraina",en:"Ukraine",f:"🇺🇦",nf:"Vidbir 2026",o: Array.of("LELÉKA – Ridnym","Laud – Lightkeeper","Jerry Heil – Catharticus")},
-{c:"Tanska",en:"Denmark",f:"🇩🇰",nf:"DMGP 2026",o: Array.of("Søren Torpegaard Lund – Før Vi Går Hjem","Ericka Jane – Death of Me")},
-{c:"Kreikka",en:"Greece",f:"🇬🇷",nf:"Ethnikos Telikos",o: Array.of("Akylas – Ferto","Evangelia – Parea")},
-{c:"Bulgaria",en:"Bulgaria",f:"🇧🇬",nf:"Suora valinta",o: Array.of("DARA – Bangaranga")},
-{c:"Israel",en:"Israel",f:"🇮🇱",nf:"HaKokhav HaBa",o: Array.of("Noam Bettan – Michelle")},
-{c:"Romania",en:"Romania",f:"🇷🇴",nf:"Selecția Națională",o: Array.of("Alexandra Căpitănescu – Choke Me")},
-{c:"Australia",en:"Australia",f:"🇦🇺",nf:"Suora valinta",o: Array.of("Delta Goodrem – Eclipse")},
-{c:"Ranska",en:"France",f:"🇫🇷",nf:"Suora valinta",o: Array.of("Monroe – Regarde !")},
-{c:"Saksa",en:"Germany",f:"🇩🇪",nf:"Das Deutsche Finale",o: Array.of("Sarah Engels – Fire")},
-{c:"Espanja",en:"Spain",f:"🇪🇸",nf:"Benidorm Fest 2026",o: Array.of("Spanish Entry 2026 – Fuego Nuevo")},
-{c:"Iso-Britannia",en:"the United Kingdom",f:"🇬🇧",nf:"Suora valinta",o: Array.of("LOOK MUM NO COMPUTER – EINS, ZWEI, DREI")},
-{c:"Sveitsi",en:"Switzerland",f:"🇨🇭",nf:"Suora valinta",o: Array.of("Veronica Fusaro – Alice")},
-{c:"Kroatia",en:"Croatia",f:"🇭🇷",nf:"Dora 2026",o: Array.of("LELEK – Andromeda")},
-{c:"Puola",en:"Poland",f:"🇵🇱",nf:"Polskie Kwalifikacje",o: Array.of("ALICJA – Pray")},
-{c:"Belgia",en:"Belgium",f:"🇧🇪",nf:"Suora valinta",o: Array.of("ESSYLA – Dancing on the Ice")},
-{c:"Liettua",en:"Lithuania",f:"🇱🇹",nf:"Eurovizija.LT",o: Array.of("Lion Ceccah – Sólo quiero más")},
-{c:"Latvia",en:"Latvia",f:"🇱🇻",nf:"Supernova 2026",o: Array.of("Atvara – Ēnā")},
-{c:"Serbia",en:"Serbia",f:"🇷🇸",nf:"Pesma za Evroviziju",o: Array.of("LAVINA – Kraj mene")},
-{c:"Armenia",en:"Armenia",f:"🇦🇲",nf:"Suora valinta",o: Array.of("SIMÓN – Paloma Rumba")},
-{c:"Albania",en:"Albania",f:"🇦🇱",nf:"Festivali i Këngës",o: Array.of("Alis – Nân")}
-)},
-"2025": { title:"BASEL 2025", slogan:"UNITY SHAPES LOVE • GRAND FINAL", cls:"t2025", list: Array.of(
-{c:"Sveitsi",en:"Switzerland",f:"🇨🇭",nf:"Suora valinta",o: Array.of("Zoë Më – Voyage")},
-{c:"Itävalta",en:"Austria",f:"🇦🇹",nf:"Suora valinta",o: Array.of("JJ – Wasted Love")},
-{c:"Suomi",en:"Finland",f:"🇫🇮",nf:"UMK 2025",o: Array.of("Erika Vikman – Ich komme","Goldielocks – Made Of","Viivi – Aina","Nelli Matula – Hitaammin hautaan")},
-{c:"Ruotsi",en:"Sweden",f:"🇸🇪",nf:"Melodifestivalen 2025",o: Array.of("KAJ – Bara bada bastu","Måns Zelmerlöw – Revolution","Klara Hammarström – On and On and On")},
-{c:"Viro",en:"Estonia",f:"🇪🇪",nf:"Eesti Laul 2025",o: Array.of("Tommy Cash – Espresso Macchiato","Andrei Zevakin – Ma ei tea sind")},
-{c:"Israel",en:"Israel",f:"🇮🇱",nf:"HaKokhav HaBa",o: Array.of("Yuval Raphael – New Day Will Rise")},
-{c:"Italia",en:"Italy",f:"🇮🇹",nf:"Sanremo 2025",o: Array.of("Lucio Corsi – Volevo essere un duro","Olly – Balorda nostalgia","Giorgia – La cura per me")},
-{c:"Ranska",en:"France",f:"🇫🇷",nf:"Suora valinta",o: Array.of("Louane – maman")},
-{c:"Saksa",en:"Germany",f:"🇩🇪",nf:"Chefsache ESC",o: Array.of("Abor & Tynna – Baller")},
-{c:"Espanja",en:"Spain",f:"🇪🇸",nf:"Benidorm Fest 2025",o: Array.of("Melody – Esa diva")},
-{c:"Iso-Britannia",en:"the United Kingdom",f:"🇬🇧",nf:"Suora valinta",o: Array.of("Remember Monday – What the Hell Just Happened?")},
-{c:"Alankomaat",en:"the Netherlands",f:"🇳🇱",nf:"Suora valinta",o: Array.of("Claude – C'est la vie")},
-{c:"Ukraina",en:"Ukraine",f:"🇺🇦",nf:"Vidbir 2025",o: Array.of("Ziferblat – Bird of Pray")},
-{c:"Norja",en:"Norway",f:"🇳🇴",nf:"MGP 2025",o: Array.of("Kyle Alessandro – Lighter")},
-{c:"Kreikka",en:"Greece",f:"🇬🇷",nf:"Ethnikos Telikos",o: Array.of("Klavdia – Asteromata")},
-{c:"Puola",en:"Poland",f:"🇵🇱",nf:"Polskie Kwalifikacje",o: Array.of("Justyna Steczkowska – Gaja")},
-{c:"Albania",en:"Albania",f:"🇦🇱",nf:"Festivali i Këngës",o: Array.of("Shkodra Elektronike – Zjerm")},
-{c:"Tanska",en:"Denmark",f:"🇩🇰",nf:"DMGP 2025",o: Array.of("Sissal – Hallucination")},
-{c:"Islanti",en:"Iceland",f:"🇮🇸",nf:"Söngvakeppnin",o: Array.of("Væb – Róa")},
-{c:"Tšekki",en:"Czechia",f:"🇨🇿",nf:"Suora valinta",o: Array.of("Adonxs – Kiss Kiss Goodbye")},
-{c:"Liettua",en:"Lithuania",f:"🇱🇹",nf:"Eurovizija.LT",o: Array.of("Katarsis – Tavo akys")},
-{c:"Malta",en:"Malta",f:"🇲🇹",nf:"MESC 2025",o: Array.of("Miriana Conte – Serving")}
-)},
-"2024": { title:"MALMÖ 2024", slogan:"UNITED BY MUSIC • GRAND FINAL", cls:"t2024", list: Array.of(
-{c:"Ruotsi",en:"Sweden",f:"🇸🇪",nf:"Melodifestivalen 2024",o: Array.of("Marcus & Martinus – Unforgettable","Medina – Que Sera","Smash Into Pieces – Heroes Are Calling")},
-{c:"Sveitsi",en:"Switzerland",f:"🇨🇭",nf:"Suora valinta",o: Array.of("Nemo – The Code")},
-{c:"Kroatia",en:"Croatia",f:"🇭🇷",nf:"Dora 2024",o: Array.of("Baby Lasagna – Rim Tim Tagi Dim")},
-{c:"Ukraina",en:"Ukraine",f:"🇺🇦",nf:"Vidbir 2024",o: Array.of("alyona alyona & Jerry Heil – Teresa & Maria")},
-{c:"Ranska",en:"France",f:"🇫🇷",nf:"Suora valinta",o: Array.of("Slimane – Mon amour")},
-{c:"Suomi",en:"Finland",f:"🇫🇮",nf:"UMK 2024",o: Array.of("Windows95man – No Rules!","Sara Siipola – Paskana","Cyan Kicks – Dancing With Demons")},
-{c:"Italia",en:"Italy",f:"🇮🇹",nf:"Sanremo 2024",o: Array.of("Angelina Mango – La noia","Geolier – I p' me, tu p' te","Annalisa – Sinceramente")},
-{c:"Israel",en:"Israel",f:"🇮🇱",nf:"HaKokhav HaBa",o: Array.of("Eden Golan – Hurricane")},
-{c:"Irlanti",en:"Ireland",f:"🇮🇪",nf:"Eurosong 2024",o: Array.of("Bambie Thug – Doomsday Blue")},
-{c:"Armenia",en:"Armenia",f:"🇦🇲",nf:"Suora valinta",o: Array.of("Ladaniva – Jako")},
-{c:"Kreikka",en:"Greece",f:"🇬🇷",nf:"Suora valinta",o: Array.of("Marina Satti – Zari")},
-{c:"Liettua",en:"Lithuania",f:"🇱🇹",nf:"Eurovizija.LT",o: Array.of("Silvester Belt – Luktelk")},
-{c:"Saksa",en:"Germany",f:"🇩🇪",nf:"Das Deutsche Finale",o: Array.of("Isaak – Always on the Run")},
-{c:"Iso-Britannia",en:"the United Kingdom",f:"🇬🇧",nf:"Suora valinta",o: Array.of("Olly Alexander – Dizzy")},
-{c:"Espanja",en:"Spain",f:"🇪🇸",nf:"Benidorm Fest 2024",o: Array.of("Nebulossa – Zorra","St. Pedro – Dos extraños")},
-{c:"Viro",en:"Estonia",f:"🇪🇪",nf:"Eesti Laul 2024",o: Array.of("5miinust & Puuluup – (nendest) narkootikumidest...","Ollie – My Friend")},
-{c:"Norja",en:"Norway",f:"🇳🇴",nf:"MGP 2024",o: Array.of("Gåte – Ulveham","KEiiNO – Damdiggida")},
-{c:"Itävalta",en:"Austria",f:"🇦🇹",nf:"Suora valinta",o: Array.of("Kaleen – We Will Rave")},
-{c:"Portugali",en:"Portugal",f:"🇵🇹",nf:"Festival da Canção",o: Array.of("Iolanda – Grito")},
-{c:"Luxemburg",en:"Luxembourg",f:"🇱🇺",nf:"Luxembourg Song Contest",o: Array.of("Tali – Fighter")}
-)},
-"2023": { title:"LIVERPOOL 2023", slogan:"UNITED BY MUSIC • GRAND FINAL", cls:"t2023", list: Array.of(
-{c:"Iso-Britannia",en:"the United Kingdom",f:"🇬🇧",nf:"Suora valinta",o: Array.of("Mae Muller – I Wrote a Song")},
-{c:"Ruotsi",en:"Sweden",f:"🇸🇪",nf:"Melodifestivalen 2023",o: Array.of("Loreen – Tattoo","Marcus & Martinus – Air","Smash Into Pieces – Six Feet Under")},
-{c:"Suomi",en:"Finland",f:"🇫🇮",nf:"UMK 2023",o: Array.of("Käärijä – Cha Cha Cha","Portion Boys – Samaa taivasta katsotaan","KUUMAA – Ylivoimainen")},
-{c:"Israel",en:"Israel",f:"🇮🇱",nf:"Suora valinta",o: Array.of("Noa Kirel – Unicorn")},
-{c:"Italia",en:"Italy",f:"🇮🇹",nf:"Sanremo 2023",o: Array.of("Marco Mengoni – Due vite","Lazza – Cenere")},
-{c:"Norja",en:"Norway",f:"🇳🇴",nf:"MGP 2023",o: Array.of("Alessandra – Queen of Kings","Ulrikke – Honestly")},
-{c:"Ukraina",en:"Ukraine",f:"🇺🇦",nf:"Vidbir 2023",o: Array.of("Tvorchi – Heart of Steel")},
-{c:"Belgia",en:"Belgium",f:"🇧🇪",nf:"Eurosong 2023",o: Array.of("Gustaph – Because of You")},
-{c:"Viro",en:"Estonia",f:"🇪🇪",nf:"Eesti Laul 2023",o: Array.of("Alika – Bridges","Ollie – Venom")},
-{c:"Australia",en:"Australia",f:"🇦🇺",nf:"Suora valinta",o: Array.of("Voyager – Promise")},
-{c:"Tšekki",en:"Czechia",f:"🇨🇿",nf:"ESCZ 2023",o: Array.of("Vesna – My Sister's Crown")},
-{c:"Itävalta",en:"Austria",f:"🇦🇹",nf:"Suora valinta",o: Array.of("Teya & Salena – Who the Hell Is Edgar?")},
-{c:"Ranska",en:"France",f:"🇫🇷",nf:"Suora valinta",o: Array.of("La Zarra – Évidemment")},
-{c:"Espanja",en:"Spain",f:"🇪🇸",nf:"Benidorm Fest 2023",o: Array.of("Blanca Paloma – Eaea","Agoney – Quiero arder")},
-{c:"Saksa",en:"Germany",f:"🇩🇪",nf:"Unser Lied für Liverpool",o: Array.of("Lord of the Lost – Blood & Glitter")},
-{c:"Kroatia",en:"Croatia",f:"🇭🇷",nf:"Dora 2023",o: Array.of("Let 3 – Mama ŠČ!")},
-{c:"Slovenia",en:"Slovenia",f:"🇸🇮",nf:"Suora valinta",o: Array.of("Joker Out – Carpe Diem")},
-{c:"Moldova",en:"Moldova",f:"🇲🇩",nf:"Etapa Națională",o: Array.of("Pasha Parfeni – Soarele și luna")}
-)},
-"2022": { title:"TURIN 2022", slogan:"THE SOUND OF BEAUTY • GRAND FINAL", cls:"t2022", list: Array.of(
-{c:"Italia",en:"Italy",f:"🇮🇹",nf:"Sanremo 2022",o: Array.of("Mahmood & Blanco – Brividi","Elisa – O forse sei tu")},
-{c:"Ukraina",en:"Ukraine",f:"🇺🇦",nf:"Vidbir 2022",o: Array.of("Kalush Orchestra – Stefania","Alina Pash – Shadows of Forgotten Ancestors")},
-{c:"Iso-Britannia",en:"the United Kingdom",f:"🇬🇧",nf:"Suora valinta",o: Array.of("Sam Ryder – Space Man")},
-{c:"Espanja",en:"Spain",f:"🇪🇸",nf:"Benidorm Fest 2022",o: Array.of("Chanel – SloMo","Rigoberta Bandini – Ay mamá","Tanxugueiras – Terra")},
-{c:"Ruotsi",en:"Sweden",f:"🇸🇪",nf:"Melodifestivalen 2022",o: Array.of("Cornelia Jakobs – Hold Me Closer","Anders Bagge – Bigger Than the Universe")},
-{c:"Serbia",en:"Serbia",f:"🇷🇸",nf:"Pesma za Evroviziju",o: Array.of("Konstrakta – In corpore sano")},
-{c:"Suomi",en:"Finland",f:"🇫🇮",nf:"UMK 2022",o: Array.of("The Rasmus – Jezebel","Bess – Ram pam pam","Cyan Kicks – Hurricane")},
-{c:"Norja",en:"Norway",f:"🇳🇴",nf:"MGP 2022",o: Array.of("Subwoolfer – Give That Wolf a Banana")},
-{c:"Kreikka",en:"Greece",f:"🇬🇷",nf:"Suora valinta",o: Array.of("Amanda Georgiadi Tenfjord – Die Together")},
-{c:"Moldova",en:"Moldova",f:"🇲🇩",nf:"Suora valinta",o: Array.of("Zdob și Zdub & Advahov Brothers – Trenulețul")},
-{c:"Alankomaat",en:"the Netherlands",f:"🇳🇱",nf:"Suora valinta",o: Array.of("S10 – De diepte")},
-{c:"Ranska",en:"France",f:"🇫🇷",nf:"C'est vous qui décidez",o: Array.of("Alvan & Ahez – Fulenn")},
-{c:"Saksa",en:"Germany",f:"🇩🇪",nf:"Germany 12 Points",o: Array.of("Malik Harris – Rockstars")},
-{c:"Viro",en:"Estonia",f:"🇪🇪",nf:"Eesti Laul 2022",o: Array.of("Stefan – Hope")},
-{c:"Portugali",en:"Portugal",f:"🇵🇹",nf:"Festival da Canção",o: Array.of("Maro – Saudade, saudade")},
-{c:"Liettua",en:"Lithuania",f:"🇱🇹",nf:"Pabandom iš naujo!",o: Array.of("Monika Liu – Sentimentai")}
-)},
-"2021": { title:"ROTTERDAM 2021", slogan:"OPEN UP • GRAND FINAL", cls:"t2021", list: Array.of(
-{c:"Alankomaat",en:"the Netherlands",f:"🇳🇱",nf:"Suora valinta",o: Array.of("Jeangu Macrooy – Birth of a New Age")},
-{c:"Italia",en:"Italy",f:"🇮🇹",nf:"Sanremo 2021",o: Array.of("Måneskin – Zitti e buoni","Francesca Michielin & Fedez – Chiamami per nome")},
-{c:"Ranska",en:"France",f:"🇫🇷",nf:"C'est vous qui décidez",o: Array.of("Barbara Pravi – Voilà")},
-{c:"Sveitsi",en:"Switzerland",f:"🇨🇭",nf:"Suora valinta",o: Array.of("Gjon's Tears – Tout l'univers")},
-{c:"Islanti",en:"Iceland",f:"🇮🇸",nf:"Suora valinta",o: Array.of("Daði og Gagnamagnið – 10 Years")},
-{c:"Ukraina",en:"Ukraine",f:"🇺🇦",nf:"Suora valinta",o: Array.of("Go_A – Shum")},
-{c:"Suomi",en:"Finland",f:"🇫🇮",nf:"UMK 2021",o: Array.of("Blind Channel – Dark Side","Teflon Brothers & Pandora – I Love You")},
-{c:"Malta",en:"Malta",f:"🇲🇹",nf:"Suora valinta",o: Array.of("Destiny – Je me casse")},
-{c:"Liettua",en:"Lithuania",f:"🇱🇹",nf:"Pabandom iš naujo!",o: Array.of("The Roop – Discoteque")},
-{c:"Venäjä",en:"Russia",f:"🇷🇺",nf:"Kansallinen finaali",o: Array.of("Manizha – Russian Woman")},
-{c:"Kreikka",en:"Greece",f:"🇬🇷",nf:"Suora valinta",o: Array.of("Stefania – Last Dance")},
-{c:"Bulgaria",en:"Bulgaria",f:"🇧🇬",nf:"Suora valinta",o: Array.of("Victoria – Growing Up Is Getting Old")},
-{c:"Ruotsi",en:"Sweden",f:"🇸🇪",nf:"Melodifestivalen 2021",o: Array.of("Tusse – Voices","Eric Saade – Every Minute","Dotter – Little Tot")},
-{c:"Espanja",en:"Spain",f:"🇪🇸",nf:"Destino Eurovisión",o: Array.of("Blas Cantó – Voy a quedarme")},
-{c:"Saksa",en:"Germany",f:"🇩🇪",nf:"Suora valinta",o: Array.of("Jendrik – I Don't Feel Hate")},
-{c:"Iso-Britannia",en:"the United Kingdom",f:"🇬🇧",nf:"Suora valinta",o: Array.of("James Newman – Embers")}
-)},
-"2020": { title:"ROTTERDAM 2020", slogan:"OPEN UP • SPECIAL EDITION SCOREBOARD", cls:"t2020", list: Array.of(
-{c:"Alankomaat",en:"the Netherlands",f:"🇳🇱",nf:"Suora valinta",o: Array.of("Jeangu Macrooy – Grow")},
-{c:"Islanti",en:"Iceland",f:"🇮🇸",nf:"Söngvakeppnin 2020",o: Array.of("Daði og Gagnamagnið – Think About Things")},
-{c:"Liettua",en:"Lithuania",f:"🇱🇹",nf:"Pabandom iš naujo!",o: Array.of("The Roop – On Fire")},
-{c:"Venäjä",en:"Russia",f:"🇷🇺",nf:"Suora valinta",o: Array.of("Little Big – Uno")},
-{c:"Sveitsi",en:"Switzerland",f:"🇨🇭",nf:"Suora valinta",o: Array.of("Gjon's Tears – Répondez-moi")},
-{c:"Bulgaria",en:"Bulgaria",f:"🇧🇬",nf:"Suora valinta",o: Array.of("Victoria – Tears Getting Sober")},
-{c:"Italia",en:"Italy",f:"🇮🇹",nf:"Sanremo 2020",o: Array.of("Diodato – Fai rumore")},
-{c:"Suomi",en:"Finland",f:"🇫🇮",nf:"UMK 2020",o: Array.of("Aksel – Looking Back","Erika Vikman – Cicciolina")},
-{c:"Ruotsi",en:"Sweden",f:"🇸🇪",nf:"Melodifestivalen 2020",o: Array.of("The Mamas – Move","Dotter – Bulletproof")},
-{c:"Norja",en:"Norway",f:"🇳🇴",nf:"MGP 2020",o: Array.of("Ulrikke – Attention")},
-{c:"Saksa",en:"Germany",f:"🇩🇪",nf:"Suora valinta",o: Array.of("Ben Dolic – Violent Thing")},
-{c:"Ranska",en:"France",f:"🇫🇷",nf:"Suora valinta",o: Array.of("Tom Leeb – Mon alliée")},
-{c:"Espanja",en:"Spain",f:"🇪🇸",nf:"Suora valinta",o: Array.of("Blas Cantó – Universo")},
-{c:"Iso-Britannia",en:"the United Kingdom",f:"🇬🇧",nf:"Suora valinta",o: Array.of("James Newman – My Last Breath")},
-{c:"Malta",en:"Malta",f:"🇲🇹",nf:"Suora valinta",o: Array.of("Destiny – All of My Love")},
-{c:"Ukraina",en:"Ukraine",f:"🇺🇦",nf:"Vidbir 2020",o: Array.of("Go_A – Solovey")}
-)}
+
+let participants = [];
+let juryPoints = {};
+let publicPoints = {};
+
+const scales = {
+    standard: [1,2,3,4,5,6,7,8,10,12],
+    classic: [1,2,4,6,8,10,12]
 };
-const PTS = Array.of(12, 10, 8, 7, 6, 5, 4, 3, 2, 1);
-let sndOn = true, actx = null, confId = null;
-let st = { yr:"2026", ph:"setup", arr: Array.of(), jIdx:0, tOrd: Array.of(), tIdx:0, tPool:0 };
-function initSnd(){
-if(!actx){ const AC = window.AudioContext || window.webkitAudioContext; if(AC) actx = new AC(); }
-if(actx && actx.state === "suspended") actx.resume();
+
+function showPage(id,button) {
+
+    document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+    });
+
+    document.querySelectorAll('nav button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    document.getElementById(id).classList.add('active');
+
+    button.classList.add('active');
+
+    if(id === 'voting') renderManual();
+    if(id === 'results') renderResults();
 }
-function toggleSnd(){
-sndOn = !sndOn;
-const b = document.getElementById("bSnd");
-if(sndOn){ initSnd(); b.textContent = "🔊 ÄÄNET PÄÄLLÄ"; b.classList.remove("off"); }
-else { if("speechSynthesis" in window) speechSynthesis.cancel(); b.textContent = "🔇 ÄÄNET POIS"; b.classList.add("off"); }
+
+function addParticipant() {
+
+    const country = document.getElementById('country').value.trim();
+    const artist = document.getElementById('artist').value.trim();
+    const song = document.getElementById('song').value.trim();
+    const odds = Number(document.getElementById('odds').value);
+
+    if(!country || !artist || !song) {
+        alert('Täytä maa, artisti ja kappale!');
+        return;
+    }
+
+    if(participants.some(p => p.country.toLowerCase() === country.toLowerCase())) {
+        alert('Maa on jo osallistujalistalla!');
+        return;
+    }
+
+    participants.push({
+        country,
+        artist,
+        song,
+        odds: odds > 0 ? odds : null
+    });
+
+    document.getElementById('country').value = '';
+    document.getElementById('artist').value = '';
+    document.getElementById('song').value = '';
+    document.getElementById('odds').value = '';
+
+    renderParticipants();
 }
-function tone(freqs, type, dur, step){
-if(!sndOn) return; initSnd(); if(!actx) return;
-const now = actx.currentTime;
-freqs.forEach((f, i) => {
-const o = actx.createOscillator(), g = actx.createGain();
-o.type = type; o.frequency.setValueAtTime(f, now + istep);
-g.gain.setValueAtTime(0.001, now + istep);
-g.gain.exponentialRampToValueAtTime(0.16, now + istep + 0.03);
-g.gain.exponentialRampToValueAtTime(0.001, now + istep + dur);
-o.connect(g); g.connect(actx.destination);
-o.start(now + istep); o.stop(now + istep + dur + 0.02);
-});
+
+function addExamples() {
+
+    if(participants.length && !confirm('Korvataanko nykyinen lista?')) return;
+
+    participants = [
+        {country:'Albania',artist:'Elhaida Dani',song:'I’m Alive',odds:8.5},
+        {country:'Suomi',artist:'Käärijä',song:'Cha Cha Cha',odds:3.2},
+        {country:'Ruotsi',artist:'Loreen',song:'Tattoo',odds:2.4},
+        {country:'Viro',artist:'ALIKA',song:'Bridges',odds:6.5},
+        {country:'Norja',artist:'KEiiNO',song:'Spirit in the Sky',odds:5.1}
+    ];
+
+    juryPoints = {};
+    publicPoints = {};
+
+    renderParticipants();
 }
-function say(txt){
-if(!sndOn || !("speechSynthesis" in window)) return;
-speechSynthesis.cancel();
-const u = new SpeechSynthesisUtterance(txt);
-u.lang = "en-GB"; u.rate = 0.96; u.pitch = 1.05;
-speechSynthesis.speak(u);
+
+function renderParticipants() {
+
+    const list = document.getElementById('participantList');
+
+    if(!participants.length) {
+        list.innerHTML = '<p class="small">Ei osallistujia vielä.</p>';
+        return;
+    }
+
+    list.innerHTML = participants.map((p,i) => `
+        <div class="entry">
+            <strong>${escapeHTML(p.country)}</strong>
+            <span class="small"> — ${escapeHTML(p.artist)} · ${escapeHTML(p.song)}</span>
+            <button class="danger" onclick="removeParticipant(${i})">Poista</button>
+        </div>
+    `).join('');
+    
+    renderManual();
+    renderResults();
 }
-function setYear(){
-st.yr = document.getElementById("sYear").value;
-const d = DB[st.yr];
-document.body.className = d.cls;
-document.getElementById("tTitle").textContent = d.title;
-document.getElementById("tSlogan").textContent = d.slogan;
-st.arr = d.list.map((x, i) => ({
-id:i, c:x.c, en:x.en, f:x.f, nf:x.nf, o: x.o.slice(), sel:x.o.at(0),
-pwr: 0.45 + Math.random()*0.55, jp:0, tp:0, tot:0, add:0, tdone:false
-}));
-document.getElementById("sCountry").innerHTML = st.arr.map((e, i) => <option value="${i}">${e.f} ${e.c} (${e.nf})</option>).join("");
-fillNf();
-resetSim();
+
+function removeParticipant(i) {
+
+    participants.splice(i,1);
+
+    juryPoints = {};
+    publicPoints = {};
+
+    renderParticipants();
 }
-function fillNf(){
-const idx = document.getElementById("sCountry").value;
-const e = st.arr.at(idx);
-document.getElementById("sNf").innerHTML = e.o.map(v => <option value="${v}" ${v===e.sel?"selected":""}>${v}</option>).join("");
+
+function escapeHTML(text) {
+    return String(text).replace(/[&<>"']/g, c => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    }[c]));
 }
-function pickNf(){
-const idx = document.getElementById("sCountry").value;
-st.arr.at(idx).sel = document.getElementById("sNf").value;
-draw();
+
+function currentScores() {
+    return document.getElementById('votingRound').value === 'jury'
+        ? juryPoints
+        : publicPoints;
 }
-function resetSim(){
-if("speechSynthesis" in window) speechSynthesis.cancel();
-st.ph = "setup"; st.jIdx = 0; st.tIdx = 0;
-st.arr.forEach(e => { e.jp=0; e.tp=0; e.tot=0; e.add=0; e.tdone=false; });
-document.getElementById("pSetup").classList.remove("hide");
-document.getElementById("bAct").textContent = "Aloita pisteidenlasku";
-document.getElementById("bAct").className = "act b-main";
-document.getElementById("bFast").classList.add("hide");
-document.getElementById("bDouze").classList.add("hide");
-document.getElementById("mTele").classList.add("hide");
-document.getElementById("bSplit").classList.add("hide");
-document.getElementById("lPhase").textContent = "ESIVALMISTELU • VALITSE EDUSTAJAT";
-document.getElementById("lMsg").textContent = "Vaihda halutessasi edustajat karsinnoista ja käynnistä lähetys!";
-if(confId){ cancelAnimationFrame(confId); confId=null; }
-const cv = document.getElementById("conf"); cv.getContext("2d").clearRect(0,0,cv.width,cv.height);
-draw();
+
+function renderManual() {
+
+    const mode = document.getElementById('votingMode').value;
+
+    const area = document.getElementById('manualVoting');
+
+    if(mode !== 'manual') {
+        area.innerHTML = '';
+        return;
+    }
+
+    const scores = currentScores();
+
+    area.innerHTML = '<h3>Anna pisteet</h3>' +
+        participants.map((p,i) => `
+            <div class="entry">
+                <strong>${escapeHTML(p.country)}</strong>
+                <select onchange="setManualPoints(${i},this.value)">
+                    <option value="0">0 pistettä</option>
+                    ${scales[document.getElementById('pointScale').value].map(point =>
+                        `<option value="${point}" ${scores[i] === point ? 'selected' : ''}>
+                            ${point} pistettä
+                        </option>`
+                    ).join('')}
+                </select>
+            </div>
+        `).join('');
 }
-function nextStep(){
-initSnd();
-if(st.ph === "setup"){
-st.ph = "jury"; st.jIdx = 0;
-document.getElementById("pSetup").classList.add("hide");
-document.getElementById("bFast").classList.remove("hide");
-doJury();
-} else if(st.ph === "jury") doJury();
-else if(st.ph === "tele") doTele();
-else resetSim();
+
+function setManualPoints(i,value) {
+
+    const scores = currentScores();
+
+    scores[i] = Number(value);
+
+    renderResults();
 }
-function doJury(){
-if(st.jIdx >= st.arr.length){ startTele(); return; }
-st.arr.forEach(e => e.add = 0);
-const v = st.arr.at(st.jIdx);
-const el = st.arr.filter(e => e.id !== v.id).map(e => ({e, s: e.pwr*(0.55+Math.random()*0.9)})).sort((a,b)=>b.s-a.s);
-let dTxt = "", dEn = "";
-el.slice(0,10).forEach((x, i) => {
-const p = PTS.at(i); x.e.jp += p; x.e.tot += p; x.e.add = p;
-if(p === 12){ dTxt = ${x.e.f} ${x.e.c}; dEn = x.e.en; }
-});
-tone(Array.of(523.25, 659.25, 783.99, 1046.50), "triangle", 0.45, 0.08);
-say(Twelve points go to... ${dEn}!);
-st.jIdx++;
-document.getElementById("lPhase").textContent = JURY VOTING • MAA ${st.jIdx} / ${st.arr.length};
-document.getElementById("lMsg").textContent = Pisteet antoi: ${v.f} ${v.c};
-document.getElementById("bDouze").classList.remove("hide");
-document.getElementById("tDouze").textContent = dTxt;
-if(st.jIdx >= st.arr.length){
-document.getElementById("bAct").textContent = "Siirry yleisöääniin →";
-document.getElementById("bAct").className = "act b-gold";
-} else document.getElementById("bAct").textContent = "Seuraava raati →";
-draw();
+
+function generatePoints() {
+
+    if(!participants.length) {
+        alert('Lisää ensin osallistujia!');
+        return;
+    }
+
+    const mode = document.getElementById('votingMode').value;
+    const scores = currentScores();
+    const scale = scales[document.getElementById('pointScale').value];
+
+    Object.keys(scores).forEach(key => delete scores[key]);
+
+    if(mode === 'manual') {
+        renderManual();
+        alert('Valitse pisteet osallistujien pudotusvalikoista.');
+        return;
+    }
+
+    let order = [...participants.keys()];
+
+    if(mode === 'odds') {
+
+        if(participants.some(p => !p.odds || p.odds <= 0)) {
+            alert('Lisää jokaiselle maalle vedonlyöntikerroin osallistujalistassa.');
+            return;
+        }
+
+        // Pienemmällä kertoimella on suurempi mahdollisuus
+        // saada korkea pistemäärä.
+
+        let remaining = [...order];
+        order = [];
+
+        while(remaining.length) {
+
+            const weights = remaining.map(i => 1 / participants[i].odds);
+            const total = weights.reduce((a,b) => a+b,0);
+
+            let random = Math.random() * total;
+            let chosen = 0;
+
+            for(let j=0;j<weights.length;j++) {
+                random -= weights[j];
+
+                if(random <= 0) {
+                    chosen = j;
+                    break;
+                }
+            }
+
+            order.push(remaining.splice(chosen,1)[0]);
+        }
+
+    } else {
+
+        order.sort(() => Math.random() - 0.5);
+    }
+
+    order.slice(0,Math.min(10,order.length)).forEach((index,i) => {
+        scores[index] = scale[scale.length - 1 - i];
+    });
+
+    renderResults();
+
+    alert('Pisteet on luotu!');
 }
-function startTele(){
-st.ph = "tele";
-st.arr.forEach(e => { e.add = 0; e.tp = 0; });
-st.arr.forEach(v => {
-const el = st.arr.filter(e => e.id !== v.id).map(e => ({e, s: e.pwr*0.65+Math.random()*0.85})).sort((a,b)=>b.s-a.s);
-el.slice(0,10).forEach((x, i) => { x.e.tp += PTS.at(i); });
-});
-st.tOrd = st.arr.slice().sort((a,b)=>a.jp - b.jp);
-st.tIdx = 0;
-st.tPool = st.arr.reduce((s,e)=>s+e.tp, 0);
-document.getElementById("bDouze").classList.add("hide");
-document.getElementById("mTele").classList.remove("hide");
-document.getElementById("vRem").textContent = st.tPool;
-document.getElementById("lPhase").textContent = "TELEVOTING • KÄÄNTEINEN JÄRJESTYS";
-document.getElementById("lMsg").textContent = "Raatiäänet jaettu! Yleisöäänet paljastetaan viimeisestä ykköseen.";
-document.getElementById("bAct").textContent = "Paljasta seuraavat yleisöäänet";
-say("Now, the results of the public televote!");
-draw();
+
+function clearPoints() {
+
+    const scores = currentScores();
+
+    Object.keys(scores).forEach(key => delete scores[key]);
+
+    renderManual();
+    renderResults();
 }
-function doTele(){
-if(st.tIdx >= st.tOrd.length){ finish(); return; }
-st.arr.forEach(e => e.add = 0);
-const t = st.tOrd.at(st.tIdx);
-t.tot += t.tp; t.add = t.tp; t.tdone = true;
-st.tPool = Math.max(0, st.tPool - t.tp);
-st.tIdx++;
-const last = st.tIdx === st.tOrd.length;
-tone(st.tIdx >= st.tOrd.length-3 ? Array.of(220, 330, 440) : Array.of(140, 280), "sine", 0.35, 0.12);
-if(!last) say(${t.en} receives ${t.tp} points!);
-document.getElementById("vRem").textContent = st.tPool;
-document.getElementById("lMsg").textContent = Yleisöltä maalle ${t.f} ${t.c}: +${t.tp} pistettä!;
-if(st.tIdx === st.tOrd.length - 1){
-const nxt = st.tOrd.at(st.tIdx);
-const ldr = st.arr.slice().sort((a,b)=>b.tot - a.tot).at(0);
-document.getElementById("bSplit").classList.remove("hide");
-document.getElementById("gSplit").innerHTML =  <div class="s-card"><div style="font-size:0.68rem;color:var(--mut)">JOHDOSSA</div><div style="font-weight:900;margin-top:4px">${ldr.f} ${ldr.c}</div><div class="s-pts">${ldr.tot} p</div></div> <div class="s-card"><div style="font-size:0.68rem;color:var(--sec)">VIIMEISET ÄÄNET</div><div style="font-weight:900;margin-top:4px">${nxt.f} ${nxt.c}</div><div class="s-pts">${nxt.tot} p</div><div style="font-size:0.7rem;color:var(--mut)">Tarvitsee ${Math.max(1, ldr.tot - nxt.tot + 1)} p</div></div>;
-document.getElementById("bAct").textContent = "PALJASTA VIIMEISET ÄÄNET!";
-} else if(last){ finish(); return; }
-draw();
+
+function renderResults() {
+
+    const results = participants.map((p,i) => {
+
+        const jury = juryPoints[i] || 0;
+        const audience = publicPoints[i] || 0;
+
+        return {
+            ...p,
+            jury,
+            audience,
+            total:jury+audience
+        };
+
+    }).sort((a,b) => b.total-a.total);
+
+    const winner = results[0];
+
+    document.getElementById('winner').innerHTML =
+        winner && winner.total > 0
+        ? `<div class="winner">
+            <div>🏆 VOITTAJA 🏆</div>
+            <h1>${escapeHTML(winner.country)}</h1>
+            <h3>${escapeHTML(winner.artist)} – ${escapeHTML(winner.song)}</h3>
+            <strong>${winner.total} pistettä</strong>
+           </div>`
+        : '<div class="winner">Voittaja selviää pisteiden jälkeen.</div>';
+
+    document.getElementById('resultList').innerHTML = results.map((p,i) => `
+        <tr>
+            <td>${i+1}.</td>
+            <td>${escapeHTML(p.country)}</td>
+            <td>${escapeHTML(p.artist)}</td>
+            <td>${escapeHTML(p.song)}</td>
+            <td>${p.jury}</td>
+            <td>${p.audience}</td>
+            <td><strong>${p.total}</strong></td>
+        </tr>
+    `).join('');
 }
-function skipPhase(){
-if("speechSynthesis" in window) speechSynthesis.cancel();
-if(st.ph === "jury"){
-while(st.jIdx < st.arr.length){
-const v = st.arr.at(st.jIdx);
-const el = st.arr.filter(e => e.id !== v.id).map(e => ({e, s: e.pwr*(0.55+Math.random()*0.9)})).sort((a,b)=>b.s-a.s);
-el.slice(0,10).forEach((x, i) => { x.e.jp += PTS.at(i); x.e.tot += PTS.at(i); });
-st.jIdx++;
+
+function saveSettings() {
+
+    const name = document.getElementById('contestName').value;
+    const year = document.getElementById('contestYear').value;
+
+    alert(name + ' ' + year + ' asetukset tallennettu!');
+    renderManual();
 }
-startTele();
-} else if(st.ph === "tele"){
-while(st.tIdx < st.tOrd.length){ const t = st.tOrd.at(st.tIdx); t.tot += t.tp; t.tdone = true; st.tIdx++; }
-st.tPool = 0; document.getElementById("vRem").textContent = "0"; finish();
+
+function resetAll() {
+
+    if(!confirm('Haluatko varmasti tyhjentää koko kilpailun?')) return;
+
+    participants = [];
+    juryPoints = {};
+    publicPoints = {};
+
+    renderParticipants();
+    renderResults();
 }
+
+function exportCSV() {
+
+    const rows = [
+        ['Sija','Maa','Artisti','Kappale','Raati','Yleisö','Yhteensä']
+    ];
+
+    const results = participants.map((p,i) => ({
+        ...p,
+        jury:juryPoints[i] || 0,
+        audience:publicPoints[i] || 0
+    })).sort((a,b) =>
+        (b.jury+b.audience)-(a.jury+a.audience)
+    );
+
+    results.forEach((p,i) => {
+        rows.push([
+            i+1,
+            p.country,
+            p.artist,
+            p.song,
+            p.jury,
+            p.audience,
+            p.jury+p.audience
+        ]);
+    });
+
+    const csv = rows.map(row =>
+        row.map(value =>
+            '"' + String(value).replace(/"/g,'""') + '"'
+        ).join(';')
+    ).join('\n');
+
+    const blob = new Blob(['\ufeff'+csv], {
+        type:'text/csv;charset=utf-8'
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'eurovision-tulokset.csv';
+    link.click();
+
+    URL.revokeObjectURL(url);
 }
-function finish(){
-st.ph = "done"; st.arr.forEach(e => e.add = 0);
-const w = st.arr.slice().sort((a,b)=>b.tot - a.tot).at(0);
-tone(Array.of(523.25, 659.25, 783.99, 1046.50, 1318.51), "sawtooth", 1.2, 0.1);
-say(And the winner of Eurovision ${st.yr} is... ${w.en}!);
-document.getElementById("bSplit").classList.add("hide");
-document.getElementById("mTele").classList.add("hide");
-document.getElementById("bFast").classList.add("hide");
-document.getElementById("lPhase").textContent = 🏆 WINNER OF ${DB[st.yr].title};
-document.getElementById("lMsg").textContent = ${w.f} ${w.c.toUpperCase()} (${w.sel}) – ${w.tot} PISTETTÄ!;
-document.getElementById("bAct").textContent = "Pelaa uudelleen";
-document.getElementById("bAct").className = "act b-main";
-draw(true);
-confetti();
+
+function toggleLanguage() {
+    alert('English interface will be added in the next development version.');
 }
-function draw(done = false){
-const s = st.arr.slice().sort((a,b)=>b.tot - a.tot || b.tp - a.tp);
-document.getElementById("board").innerHTML = s.map((e, i) => {
-const c12 = e.add === 12 && st.ph === "jury";
-const cAny = e.add > 0;
-const cWin = done && i === 0;
-return <div class="row ${c12?"p12":cAny?"pts":""} ${e.tdone?"tdone":""} ${cWin?"win":""}"> <div class="rk">${i+1}</div><div class="flg">${e.f}</div> <div class="inf"><div class="cnt">${cWin?"👑 ":""}${e.c}</div><div class="song">${e.sel}</div></div> ${e.add>0?+${e.add}:""}<div class="tot">${e.tot}</div> </div>;
-}).join("");
-}
-function confetti(){
-const cv = document.getElementById("conf"), ctx = cv.getContext("2d");
-cv.width = window.innerWidth; cv.height = window.innerHeight;
-const cols = Array.of("#ffd700","#ff007f","#00e5ff","#fff");
-const p = Array.from({length:85}, ()=>({x:Math.random()*cv.width, y:Math.random()*cv.height-cv.height, r:Math.random()*6+4, c:cols.at(Math.floor(Math.random()*4)), s:Math.random()3+2}));
-function loop(){
-ctx.clearRect(0,0,cv.width,cv.height);
-p.forEach(o=>{ o.y+=o.s; if(o.y>cv.height) o.y=-10; ctx.fillStyle=o.c; ctx.fillRect(o.x,o.y,o.r,o.r1.4); });
-confId = requestAnimationFrame(loop);
-}
-loop();
-}
-setYear();
+
+document.getElementById('votingMode').addEventListener('change',renderManual);
+document.getElementById('votingRound').addEventListener('change',renderManual);
+document.getElementById('pointScale').addEventListener('change',renderManual);
+
+renderParticipants();
+
 </script>
+
 </body>
 </html>
