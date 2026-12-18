@@ -7,6 +7,81 @@
 <title>Eurovision Simulator</title>
 
 <style>
+    body {
+  --bg: #090d27;
+  --panel: #141a38;
+  --accent: #e8bb54;
+  --text: white;
+  background: var(--bg);
+}
+
+body.theme-2020 {
+  --bg:#14294a;
+  --panel:#203c60;
+  --accent:#f4c34d;
+}
+
+body.theme-2021 {
+  --bg:#101d3c;
+  --panel:#1b3156;
+  --accent:#e5c75b;
+}
+
+body.theme-2022 {
+  --bg:#401b19;
+  --panel:#632d25;
+  --accent:#ffad65;
+}
+
+body.theme-2023 {
+  --bg:#17255a;
+  --panel:#263b79;
+  --accent:#f3d33c;
+}
+
+body.theme-2024 {
+  --bg:#111a3b;
+  --panel:#202c56;
+  --accent:#70e1db;
+}
+
+body.theme-2025 {
+  --bg:#261b48;
+  --panel:#38285f;
+  --accent:#f1a4ce;
+}
+
+body.theme-2026 {
+  --bg:#30220e;
+  --panel:#493318;
+  --accent:#f5ca62;
+}
+
+header {
+  background:
+    radial-gradient(ellipse at 50% 120%,var(--accent),transparent 55%),
+    linear-gradient(120deg,var(--panel),var(--bg));
+  border-bottom:3px solid var(--accent);
+  transition:background .5s;
+}
+
+h2, th {
+  color:var(--accent);
+}
+
+.section {
+  background:var(--panel);
+}
+
+button.active, .primary {
+  background:var(--accent);
+  color:#171326;
+}
+
+.winner {
+  background:linear-gradient(120deg,var(--panel),var(--bg));
+  border:1px solid var(--accent);
+}
 * { box-sizing: border-box; }
 
 body {
@@ -160,6 +235,28 @@ th { color: #f2c45b; }
     .section { padding: 15px; }
 }
 </style>
+    function applyYearTheme() {
+    const year = document.getElementById('contestYear').value;
+
+    document.body.className =
+        'theme-' + year;
+
+    const slogans = {
+        2020:'OPEN UP',
+        2021:'OPEN UP',
+        2022:'THE SOUND OF BEAUTY',
+        2023:'UNITED BY MUSIC',
+        2024:'THE EUROVISION LIGHTS',
+        2025:'UNITY SHAPES LOVE',
+        2026:'70 YEARS OF EUROVISION'
+    };
+
+    const slogan = document.getElementById('yearSlogan');
+
+    if(slogan) {
+        slogan.textContent = slogans[year];
+    }
+}
 </head>
 
 <body>
@@ -319,8 +416,16 @@ Nollaa pisteet
 <label>Kilpailun nimi</label>
 <input id="contestName" value="Eurovision Song Contest">
 
-<label>Vuosi</label>
-<input id="contestYear" type="number" value="2026">
+<label>Euroviisuvuosi</label>
+<select id="contestYear" onchange="applyYearTheme()">
+<option value="2020">2020 – Rotterdam</option>
+<option value="2021">2021 – Rotterdam</option>
+<option value="2022">2022 – Torino</option>
+<option value="2023">2023 – Liverpool</option>
+<option value="2024">2024 – Malmö</option>
+<option value="2025">2025 – Basel</option>
+<option value="2026" selected>2026 – Wien</option>
+</select>
 
 <label>Pisteasteikko</label>
 <select id="pointScale">
